@@ -67,6 +67,7 @@ label.chk.off{visibility:hidden}
 label.chk{display:flex;align-items:center;gap:8px;align-self:end;padding:10px 0;color:var(--ink);cursor:pointer}
 label.chk input{width:22px;height:22px;margin:0;padding:0;flex:none;box-shadow:none;accent-color:var(--acc)}
 label.chk small{color:var(--sub)}
+.kpi em.pv{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
 .closeX{display:none}
 body.editing{overflow:hidden}
 body.editing #input{display:block;position:fixed;inset:0;z-index:100;background:rgba(10,14,20,.55);overflow:auto;padding:40px 16px;animation:none}
@@ -425,6 +426,7 @@ svg rect[fill="#9bb6e3"]{fill:#d6e6fd}svg rect[fill="#1f5fbf"]{fill:#3182f6}svg 
         <label>2026 봉급 인상률(%)<input type="number" id="r26" step="0.1"><small>봉급표 파일은 3.5% 예상치</small></label>
         <label>2027 봉급 인상률(%)<input type="number" id="r27" step="0.1"><small>인상 예정치 3.9%</small></label>
         <label>2028년 이후 연 인상률(%)<input type="number" id="g" step="0.1"><small>해마다 이 비율로 오른다고 가정</small></label>
+        <label>물가상승률(%)<input type="number" id="infl" step="0.1"><small>미래 연봉을 오늘 가치로 바꿀 때 씀 (한국은행 목표 2%)</small></label>
         <label>기대 수명<input type="number" id="life" min="65" max="110"><small>연금 총액 계산용</small></label>
       </div>
     </details>
@@ -516,7 +518,7 @@ const hobName = h => h <= 40 ? h + '호봉' : '근가' + (h - 40);
 /* ---------- 기본값 ---------- */
 const DEF = { birth: '1990-03-15', sex: 0, milOn: 0, hire: '2016-03-01', hob: 19, stepM: 3, mil: 0, role: 1, grade: 2, fam: 1,
   a_gyojik: 250000, a_damim: 200000, a_bujang: 150000, a_meal: 140000, a_res1: 75000, a_res2: 60000,
-  a_fam: 0, a_ot: 100000, a_etc: 0, d_etc: 0, r26: 3.5, r27: 3.9, g: 3, life: 85,
+  a_fam: 0, a_ot: 100000, a_etc: 0, d_etc: 0, r26: 3.5, r27: 3.9, g: 3, infl: 2, life: 85,
   p1y: 0, p1m: 0, p1pay: 0, avgInc: '', retBase: '', allAvg: 5710000, eRet: '' };
 const FIELDS = Object.keys(DEF);
 let S = {};
@@ -703,7 +705,10 @@ function pension(R) {
 }
 
 /* ---------- 그리기 ---------- */
-function kpi(el, arr) { $(el).innerHTML = arr.map(([t, v, e]) => `<div class="kpi"><span>${t}</span><b>${v}</b>${e ? `<em>${e}</em>` : ''}</div>`).join(''); }
+function kpi(el, arr) { $(el).innerHTML = arr.map(([t, v, e, p]) => `<div class="kpi"><span>${t}</span><b>${v}</b>${e ? `<em>${e}</em>` : ''}${p ? `<em class="pv">${p}</em>` : ''}</div>`).join(''); }
+// 미래 금액을 오늘 가치로: 물가상승률만큼 해마다 나눈다
+const pv = (v, y) => v / Math.pow(1 + (+S.infl || 0) / 100, y - NY);
+const pvTxt = (v, y) => y > NY ? `오늘 가치 기준 약 ${eok(pv(v, y))} (물가 연 ${+S.infl || 0}%)` : '';
 const ymTxt = i => { const [y, m] = ym(i); return `${y}.${String(m).padStart(2, '0')}`; };
 function barChart(el, labels, series, colors, names) {
   const W = 1100, H = 280, L = 70, Bm = 40, T = 20; const n = labels.length; if (!n) { $(el).innerHTML = ''; return; }
@@ -732,7 +737,7 @@ function renderSlip() {
   $('slipTbl').innerHTML = s;
   const g = rows.reduce((a, r) => a + r.세전, 0), n = rows.reduce((a, r) => a + r.실수령, 0);
   const plain = rows.find(r => !r.정근수당 && !r.명절휴가비 && !r.성과급) || rows[0];
-  kpi('slipKpi', [[y + '년 세전 연봉', eok(g), rows.length + '개월'], [y + '년 실수령 합계', eok(n), '월평균 ' + won(n / rows.length) + '원'],
+  kpi('slipKpi', [[y + '년 세전 연봉', eok(g), rows.length + '개월', pvTxt(g, y)], [y + '년 실수령 합계', eok(n), '월평균 ' + won(n / rows.length) + '원', pvTxt(n, y)],
     ['수당 없는 달 실수령', won(plain?.실수령) + '원', plain ? plain.m + '월 기준' : ''], ['성과급(' + 'SAB'[S.grade] + ')', won(perfAmt(y)) + '원', '3월 지급으로 반영']]);
 }
 function renderLife() {
@@ -793,7 +798,7 @@ function renderMe() {
     ['정년 퇴직일', ymTxt(T) + '월 말', `만 62세 학기 말`], ['정년 시 연금 월액', won(p.pen) + '원', '오늘 화폐가치']].concat(
     [NY + 1, NY + 2].filter(y => mi(y, 1) <= T).map(y => { const r = yearSlip(y, mi(y, 1), T);
       const g = r.reduce((a, x) => a + x.세전, 0), n = r.reduce((a, x) => a + x.실수령, 0);
-      return [`${y}년 예상 연봉 (${y === 2027 ? S.r27 + '% 인상' : S.g + '% 가정'})`, eok(g), `실수령 ${eok(n)} · 월평균 ${won(n / r.length)}원`]; })));
+      return [`${y}년 예상 연봉 (${y === 2027 ? S.r27 + '% 인상' : S.g + '% 가정'})`, eok(g), `실수령 ${eok(n)} · 월평균 ${won(n / r.length)}원`, pvTxt(g, y)]; })));
 }
 function renderAll() { read(); renderMe(); renderSlip(); renderLife(); renderPen(); if (typeof tick === 'function') { tickN = 0; tick(); } }
 
@@ -902,14 +907,14 @@ function shSummary(ctx) {
     H(['입력 정보', '값', '']),
     ['생년월일', S.birth], ['최초 임용일', S.hire], ['현재 호봉(오늘 기준)', hobName(hobAt(NI))], ['승급월', S.stepM + '월'],
     ['직책', ROLE[S.role]], ['성과급 등급', 'SAB'[S.grade]], ['세액표 공제대상 가족 수', S.fam], ['군경력가산(연금)', milM() ? milM() + '개월' : '없음'],
-    ['봉급 인상률', `2026년 ${S.r26}% · 2027년 ${S.r27}% · 2028년 이후 매년 ${S.g}%`], [],
+    ['봉급 인상률', `2026년 ${S.r26}% · 2027년 ${S.r27}% · 2028년 이후 매년 ${S.g}%`], ['물가상승률', `매년 ${+S.infl || 0}% (미래 금액의 오늘 가치 계산용)`], [],
     H(['계산 결과', '금액(원)', '비고']),
     ['정년 퇴직일', ymTxt(T) + '월 말', '만 62세가 되는 학기 말'],
     ['현재 봉급', bong(NY, hobAt(NI)), hobName(hobAt(NI))],
     ['이번 달 세전 급여', now?.세전, `${NY}년 ${NM}월`], ['이번 달 실수령액', now?.실수령, '소득세·기여금·건강보험 공제 후']];
   for (let y = NY; y <= NY + 2 && mi(y, 1) <= T; y++) {
     const r = yearSlip(y, mi(y, 1), T); const g = r.reduce((a, x) => a + x.세전, 0), n = r.reduce((a, x) => a + x.실수령, 0);
-    rows.push([{ v: `${y}년 세전 연봉`, s: ST.hiT }, { v: g, s: ST.hiN }, `봉급 ${rateTxt(y)}, ${r.length}개월`], [`${y}년 실수령 합계`, n, `월평균 ${won(n / r.length)}원`]);
+    rows.push([{ v: `${y}년 세전 연봉`, s: ST.hiT }, { v: g, s: ST.hiN }, `봉급 ${rateTxt(y)}, ${r.length}개월` + (y > NY ? ` · 오늘 가치 약 ${won(pv(g, y))}원` : '')], [`${y}년 실수령 합계`, n, `월평균 ${won(n / r.length)}원`]);
   }
   rows.push(['정년까지 세전 총액', life.g, '이번 달부터'], ['정년까지 실수령 총액', life.n, ''], ['정년까지 낼 기여금', life.c, ''], [],
     H(['연금·퇴직금 (오늘 화폐가치)', '금액(원)', '비고']),
