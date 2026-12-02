@@ -51,95 +51,107 @@ svg text{font-family:inherit}
 <style>
 @font-face{font-family:'HA-Title';src:url('fonts/HA-Title.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'HA-Body';src:url('fonts/HA-Body.woff2') format('woff2');font-display:swap}
-@font-face{font-family:'HA-Num';src:url('fonts/HA-Num.woff2') format('woff2');font-display:swap}
 
-/* 시안 C · 교직 인생 타임라인: 임용부터 연금까지 한 줄로 이어지는 밤하늘 대시보드 */
-:root{--bg:#0b1020;--card:rgba(255,255,255,.055);--ink:#e8ecf7;--sub:#9aa6c4;--line:rgba(255,255,255,.1);--acc:#5eead4;--acc2:#a78bfa;--warn:#fbbf24;--soft:rgba(255,255,255,.05)}
-body{background:var(--bg);color:var(--ink);font-family:"Pretendard",sans-serif}
-body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:
- radial-gradient(40% 35% at 20% 20%,rgba(94,234,212,.22),transparent 70%),
- radial-gradient(35% 30% at 80% 30%,rgba(167,139,250,.22),transparent 70%),
- radial-gradient(45% 40% at 50% 90%,rgba(56,120,255,.18),transparent 70%);filter:blur(30px);animation:aurora 18s ease-in-out infinite alternate}
-@keyframes aurora{to{transform:translate(4%,-3%) rotate(8deg) scale(1.08)}}
-header{background:transparent;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
-header h1{font-size:26px;font-weight:800;background:linear-gradient(90deg,#5eead4,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:200% 0}}
-header p{color:var(--sub)}
-nav button{color:var(--sub);border-radius:999px;margin-bottom:10px;transition:background .25s,color .25s}
-nav button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-nav button.on{background:linear-gradient(90deg,rgba(94,234,212,.22),rgba(167,139,250,.22));color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}
-.card,.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 20px 40px -24px rgba(0,0,0,.6)}
-.kpi{position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
-.kpi:hover{transform:translateY(-4px);box-shadow:0 24px 44px -20px rgba(94,234,212,.35)}
-.kpi::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.09) 50%,transparent 60%);transform:translateX(-100%)}
-.play .kpi::after{animation:sweep 1.4s ease .4s}
-@keyframes sweep{to{transform:translateX(100%)}}
-.kpi b{font-size:26px;font-weight:800;color:#fff;text-shadow:0 0 18px rgba(94,234,212,.45)}
-.kpi:nth-child(4n+2) b{text-shadow:0 0 18px rgba(167,139,250,.5)}
-.kpi span{color:var(--sub)}
-.card h2{font-weight:800}
-label{color:var(--sub)}
-label input,label select{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);border-radius:10px;transition:border-color .2s,box-shadow .2s}
-label select option{color:#111}
-label input:focus,label select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(94,234,212,.2)}
-input[type=date]::-webkit-calendar-picker-indicator,input[type=month]::-webkit-calendar-picker-indicator{filter:invert(.8)}
-th{background:rgba(20,26,48,.95);color:var(--sub);border-bottom:1px solid var(--line)}
-td{border-bottom:1px solid rgba(255,255,255,.06)}
-tr:hover td{background:rgba(255,255,255,.03)}
-tr.me td{background:rgba(94,234,212,.12);color:#fff}
-tr.sum td{background:rgba(255,255,255,.05)}
-.scroll{border-color:var(--line)}
-.note{background:rgba(255,255,255,.04);color:var(--sub);border:1px solid var(--line)}
-.note b{color:var(--ink)}
-.btn{background:linear-gradient(90deg,#14b8a6,#8b5cf6);border-radius:999px;font-weight:700}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.pos{color:#5eead4}.neg{color:#fb7185}.warn{color:#fbbf24}
-svg text{fill:var(--sub)!important}
-svg line{stroke:rgba(255,255,255,.08)!important}
-svg rect[fill="#9bb6e3"]{fill:url(#gA)}svg rect[fill="#1f5fbf"]{fill:url(#gB)}svg rect[fill="#0f8a6c"]{fill:url(#gC)}
-/* 등장 */
-.play .card,.play .kpi{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
-@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98);filter:blur(6px)}}
-.play tr{animation:fadein .4s both;animation-delay:calc(var(--r)*20ms + .2s)}
-@keyframes fadein{from{opacity:0}}
-.play svg rect{transform-box:fill-box;transform-origin:bottom;animation:grow 1s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--b)*20ms + .25s)}
-@keyframes grow{from{transform:scaleY(0);opacity:.2}}
-/* 인생 타임라인 */
-.tl{padding:22px 24px 18px}
-.tl h2{margin:0 0 4px}.tl .cap{color:var(--sub);font-size:13px;margin-bottom:56px}
-.track{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.07);margin:0 10px 70px}
-.seg{position:absolute;top:0;bottom:0;border-radius:99px;transform-origin:left;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
-.seg.work{background:linear-gradient(90deg,#14b8a6,#5eead4)}
-.seg.gap{background:repeating-linear-gradient(45deg,#fbbf24 0 6px,rgba(251,191,36,.35) 6px 12px)}
-.seg.pen{background:linear-gradient(90deg,#8b5cf6,#c4b5fd)}
+/* 시안 D · 밝고 읽기 쉬운 화면: 흰 바탕, 진한 글씨, 큰 글씨, 입력 → 결과 2단계 */
+:root{--bg:#f3f5f9;--card:#fff;--ink:#141a24;--sub:#4a5465;--line:#dde2ea;--acc:#1d4ed8;--acc2:#047857;--warn:#c2410c;--soft:#eef3ff}
+[hidden]{display:none!important}
+body{font-size:17px;line-height:1.65;background:var(--bg);color:var(--ink)}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:20px 28px 0;position:sticky;top:0;z-index:20}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1180px;margin:0 auto}
+header h1{font-size:28px;color:var(--ink);letter-spacing:-.3px}
+header p{color:var(--sub);font-size:15px;margin:4px 0 16px}
+nav{max-width:1180px;margin:0 auto;gap:6px}
+nav button{color:var(--sub);font-size:17px;padding:12px 18px;border-radius:0;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+nav button:hover{color:var(--ink)}
+nav button.on{background:transparent;color:var(--acc);border-bottom-color:var(--acc);font-weight:400}
+#editBtn{font-size:16px;padding:10px 18px;margin-bottom:14px}
+main{padding:26px 24px 60px}
+.card{border-radius:16px;padding:24px 26px;margin-bottom:20px;box-shadow:0 1px 2px rgba(20,26,36,.04),0 8px 24px -16px rgba(20,26,36,.18)}
+.card h2{font-size:22px;margin:0 0 14px}
+.card h3{font-size:18px;color:var(--ink)}
+label{font-size:15px;color:var(--sub)}
+label input,label select{font-size:17px;padding:11px 12px;border:1.5px solid #c9d1dd;border-radius:10px;margin-top:6px;transition:border-color .2s,box-shadow .2s}
+label input:focus,label select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px rgba(29,78,216,.15)}
+label small{color:#6b7484;font-size:13.5px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px 20px}
+/* 입력 단계 */
+section#input .intro{max-width:880px;margin:10px auto 0;padding:34px 38px}
+.intro h2{font-size:28px;margin-bottom:6px}
+.intro .lead{color:var(--sub);font-size:17px;margin:0 0 24px}
+details{border:1.5px solid var(--line);border-radius:12px;margin-top:16px;background:#fafbfd}
+details[open]{background:#fff}
+summary{cursor:pointer;padding:15px 18px;font-size:17px;list-style:none;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:700;flex:none;transition:transform .2s}
+details[open] summary::before{content:"−"}
+summary small{color:#6b7484;font-size:14px}
+details .grid{padding:4px 18px 20px}
+.row.go{margin-top:28px;align-items:center}
+.btn{border-radius:10px;font-size:16px;padding:11px 20px}
+.btn.big{font-size:20px;padding:16px 40px;border-radius:12px;box-shadow:0 8px 20px -8px rgba(29,78,216,.55);transition:transform .15s,box-shadow .15s}
+.btn.big:hover{transform:translateY(-2px);box-shadow:0 12px 24px -8px rgba(29,78,216,.6)}
+.privacy{color:var(--sub);font-size:14.5px;margin:18px 0 0}
+.hint{color:var(--sub);font-size:15px}
+/* 결과 */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px}
+.kpi{border-radius:14px;padding:18px 20px;border-left:5px solid var(--acc);box-shadow:0 8px 24px -18px rgba(20,26,36,.3)}
+.kpi:nth-child(4n+2){border-left-color:var(--acc2)}.kpi:nth-child(4n+3){border-left-color:#7c3aed}.kpi:nth-child(4n+4){border-left-color:#d97706}
+.kpi span{font-size:15px;color:var(--sub)}
+.kpi b{font-size:30px;color:var(--ink);margin-top:4px}
+.kpi em{font-size:14px;color:#6b7484}
+table{font-size:16px}
+th,td{padding:10px 12px}
+th{background:#eef1f6;color:var(--ink);font-size:15px;border-bottom:1.5px solid #c9d1dd}
+tr:nth-child(even) td{background:#fafbfd}
+tr:hover td{background:#f1f5ff}
+tr.me td{background:#fff3c4!important}
+tr.sum td{background:#eef1f6!important;border-top:1.5px solid #c9d1dd}
+.scroll{border-radius:12px}
+.note{font-size:15px;color:var(--sub);background:var(--soft);border-radius:10px;padding:14px 16px;line-height:1.7}
+.pos{color:var(--acc2)}.neg{color:#b91c1c}.warn{color:var(--warn)}
+svg text{fill:#4a5465!important;font-size:13px}
+/* 절제된 등장 */
+.play .card,.play .kpi{animation:rise .5s ease both;animation-delay:calc(var(--i)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.play svg rect{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--b)*15ms + .15s)}
+@keyframes grow{from{transform:scaleY(0)}}
+body.result section.on{animation:fade .35s ease}
+@keyframes fade{from{opacity:0}}
+/* 교직 인생 타임라인 */
+.tl{padding:24px 28px 20px}
+.tl .cap{color:var(--sub);font-size:16px;margin-bottom:58px}
+.track{position:relative;height:12px;border-radius:99px;background:#e6eaf1;margin:0 14px 78px}
+.seg{position:absolute;top:0;bottom:0;border-radius:99px;transform-origin:left;transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.seg.work{background:#2563eb}
+.seg.gap{background:repeating-linear-gradient(45deg,#f59e0b 0 6px,#fcd34d 6px 12px)}
+.seg.pen{background:#059669}
 .tl.go .seg{transform:scaleX(1)}
-.tl.go .seg.gap{transition-delay:.9s}.tl.go .seg.pen{transition-delay:1.2s}
-.now{position:absolute;top:-7px;width:2px;height:24px;background:#fff;box-shadow:0 0 12px #fff}
-.now::after{content:"";position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
-.mk{position:absolute;top:5px;transform:translate(-50%,-50%) scale(0);width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--c,#5eead4);transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.tl.go .seg.gap{transition-delay:.8s}.tl.go .seg.pen{transition-delay:1.05s}
+.now{position:absolute;top:-8px;width:3px;height:28px;background:#dc2626;border-radius:2px}
+.mk{position:absolute;top:6px;transform:translate(-50%,-50%) scale(0);width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--c);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
 .tl.go .mk{transform:translate(-50%,-50%) scale(1)}
-.lb{position:absolute;white-space:nowrap;font-size:12.5px;color:var(--sub);transform:translateX(-50%);text-align:center;line-height:1.3;opacity:0;transition:opacity .5s}
-.lb b{display:block;color:var(--ink);font-size:13.5px}
-.lb.up{bottom:22px}.lb.dn{top:22px}
+.lb{position:absolute;white-space:nowrap;font-size:14px;color:var(--sub);transform:translateX(-50%);text-align:center;line-height:1.35;opacity:0;transition:opacity .4s}
+.lb b{display:block;color:var(--ink);font-size:15.5px}
+.lb.up{bottom:24px}.lb.dn{top:24px}
+.lb.today b{color:#dc2626}
 .tl.go .lb{opacity:1}
-.legend{display:flex;gap:16px;font-size:12.5px;color:var(--sub)}.legend i{display:inline-block;width:18px;height:8px;border-radius:9px;margin-right:6px;vertical-align:middle}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:15px;color:var(--sub)}.legend i{display:inline-block;width:22px;height:10px;border-radius:9px;margin-right:7px;vertical-align:middle}
+@media(max-width:700px){body{font-size:16px}header{padding:14px 16px 0;position:static}header h1{font-size:23px}section#input .intro{padding:24px 18px}.lb{font-size:12px}.lb b{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 body,label input,label select,button{font-family:'HA-Body','Malgun Gothic',sans-serif}
-header h1,.card h2,.tl h2,nav button,.btn{font-family:'HA-Title','HA-Body',sans-serif;letter-spacing:.2px}
-header h1{font-size:30px}.card h2{font-size:19px;font-weight:400}
-.kpi b,.lb b,tr.sum td,tr.me td{font-family:'HA-Num','HA-Body',sans-serif;font-weight:400}
-.kpi b{font-size:27px}
-th{font-weight:400}
+header h1,.card h2,.tl h2,nav button,.btn,summary,.kpi b,.lb b,tr.sum td,tr.me td,th{font-family:'HA-Title','HA-Body',sans-serif;font-weight:400}
 </style>
 </head>
 <body>
 <header>
-  <h1>교원 급여·연금 계산기</h1>
-  <p>2026년 교원 봉급표 · 평생 급여 명세 · 공무원연금/퇴직수당/명예퇴직수당을 한 화면에서 계산합니다. 입력값은 이 브라우저에만 저장됩니다.</p>
-  <nav id="tabs">
-    <button data-t="me" class="on">① 내 정보</button>
+  <div class="hrow">
+    <div><h1>교원 급여·연금 계산기</h1>
+    <p>봉급표 · 월급 명세서 · 평생 급여 · 공무원연금/퇴직수당/명예퇴직수당</p></div>
+    <button class="btn ghost noprint" id="editBtn" hidden>✎ 정보 수정</button>
+  </div>
+  <nav id="tabs" hidden>
+    <button data-t="me">① 한눈에 보기</button>
     <button data-t="table">② 봉급표</button>
     <button data-t="slip">③ 월급 명세서</button>
     <button data-t="life">④ 평생 급여</button>
@@ -148,47 +160,69 @@ th{font-weight:400}
 </header>
 <main>
 
-<!-- ① 내 정보 -->
-<section id="me" class="on">
-  <div class="card">
-    <h2>기본 정보</h2>
+<!-- 0단계: 기본 정보 입력 -->
+<section id="input" class="on">
+  <div class="card intro">
+    <h2>내 정보 입력</h2>
+    <p class="lead">기본 정보만 넣으면 봉급표부터 월급 명세서, 평생 급여, 연금까지 한 번에 계산합니다.</p>
     <div class="grid">
       <label>생년월일<input type="date" id="birth"></label>
       <label>최초 임용일<input type="date" id="hire"></label>
       <label>현재 호봉 <small>(오늘 기준)</small><select id="hob"></select></label>
       <label>승급월<select id="stepM"></select></label>
-      <label>군 경력 등 합산 개월<input type="number" id="mil" min="0" step="1"><small>정근수당·연금 재직기간에 더함</small></label>
       <label>직책<select id="role"><option value="0">비담임</option><option value="1">담임</option><option value="2">부장(보직)</option><option value="3">담임+부장</option></select></label>
       <label>성과급 등급<select id="grade"><option value="0">S</option><option value="1">A</option><option value="2" selected>B</option></select></label>
-      <label>세액표 공제대상 가족 수 <small>(본인 포함)</small><input type="number" id="fam" min="1" max="11"></label>
     </div>
-    <h3>수당·공제 금액 (월)</h3>
-    <div class="grid">
-      <label>교직수당<input type="number" id="a_gyojik" step="1000"></label>
-      <label>담임수당<input type="number" id="a_damim" step="1000"></label>
-      <label>보직교사수당<input type="number" id="a_bujang" step="1000"></label>
-      <label>정액급식비 <small>(비과세)</small><input type="number" id="a_meal" step="1000"></label>
-      <label>교원연구비 5년 미만<input type="number" id="a_res1" step="1000"></label>
-      <label>교원연구비 5년 이상<input type="number" id="a_res2" step="1000"></label>
-      <label>가족수당<input type="number" id="a_fam" step="1000"><small>배우자 4만·첫째 5만·둘째 8만·셋째 이후 12만</small></label>
-      <label>시간외 정액분<input type="number" id="a_ot" step="1000"></label>
-      <label>기타 수당<input type="number" id="a_etc" step="1000"></label>
-      <label>기타 공제 <small>(교직원공제·상조회 등)</small><input type="number" id="d_etc" step="1000"></label>
-    </div>
-    <h3>전망 가정</h3>
-    <div class="grid">
-      <label>2026 봉급 인상률(%)<input type="number" id="r26" step="0.1"><small>봉급표 파일은 3.5% 예상치</small></label>
-      <label>2027 봉급 인상률(%)<input type="number" id="r27" step="0.1"><small>인상 예정치 3.9%</small></label>
-      <label>2028년 이후 연 인상률(%)<input type="number" id="g" step="0.1"><small>차년도부터 해마다 이 비율로 오른다고 가정</small></label>
-      <label>기대 수명(연금 총액 계산용)<input type="number" id="life" min="65" max="110"></label>
-    </div>
-    <div class="row noprint" style="margin-top:14px">
-      <button class="btn" id="save">저장하고 계산</button>
+    <details>
+      <summary>수당·공제 금액 <small>(선택 · 본인 명세서 금액으로 바꾸면 더 정확)</small></summary>
+      <div class="grid">
+        <label>군 경력 등 합산 개월<input type="number" id="mil" min="0" step="1"><small>정근수당·연금 재직기간에 더함</small></label>
+        <label>세액표 공제대상 가족 수 <small>(본인 포함)</small><input type="number" id="fam" min="1" max="11"></label>
+        <label>교직수당<input type="number" id="a_gyojik" step="1000"></label>
+        <label>담임수당<input type="number" id="a_damim" step="1000"></label>
+        <label>보직교사수당<input type="number" id="a_bujang" step="1000"></label>
+        <label>정액급식비 <small>(비과세)</small><input type="number" id="a_meal" step="1000"></label>
+        <label>교원연구비 5년 미만<input type="number" id="a_res1" step="1000"></label>
+        <label>교원연구비 5년 이상<input type="number" id="a_res2" step="1000"></label>
+        <label>가족수당<input type="number" id="a_fam" step="1000"><small>배우자 4만·첫째 5만·둘째 8만·셋째 이후 12만</small></label>
+        <label>시간외 정액분<input type="number" id="a_ot" step="1000"></label>
+        <label>기타 수당<input type="number" id="a_etc" step="1000"></label>
+        <label>기타 공제 <small>(교직원공제·상조회 등)</small><input type="number" id="d_etc" step="1000"></label>
+      </div>
+    </details>
+    <details>
+      <summary>봉급 인상률 가정 <small>(선택)</small></summary>
+      <div class="grid">
+        <label>2026 봉급 인상률(%)<input type="number" id="r26" step="0.1"><small>봉급표 파일은 3.5% 예상치</small></label>
+        <label>2027 봉급 인상률(%)<input type="number" id="r27" step="0.1"><small>인상 예정치 3.9%</small></label>
+        <label>2028년 이후 연 인상률(%)<input type="number" id="g" step="0.1"><small>해마다 이 비율로 오른다고 가정</small></label>
+        <label>기대 수명<input type="number" id="life" min="65" max="110"><small>연금 총액 계산용</small></label>
+      </div>
+    </details>
+    <details>
+      <summary>연금 정보 <small>(선택 · 2009년 이전 임용자, 공단 조회값)</small></summary>
+      <div class="grid">
+        <label>1기간(~2009.12) 재직 년<input type="number" id="p1y" min="0"></label>
+        <label>1기간 재직 개월<input type="number" id="p1m" min="0" max="11"></label>
+        <label>1기간 적용보수(보수월액)<input type="number" id="p1pay" step="1000"></label>
+        <label>현재 평균기준소득월액 <small>(비우면 호봉으로 추정)</small><input type="number" id="avgInc" step="1000"></label>
+        <label>퇴직수당 적용보수 <small>(비우면 위 값)</small><input type="number" id="retBase" step="1000"></label>
+        <label>공무원 전체 기준소득월액 평균<input type="number" id="allAvg" step="1000"><small>매년 고시값으로 바꿔 넣기</small></label>
+      </div>
+      <p class="hint">공무원연금공단(geps.or.kr) → 예상퇴직급여 조회의 '적용보수'를 넣으면 더 정확합니다.</p>
+    </details>
+    <div class="row go">
+      <button class="btn big" id="save">결과 보기 →</button>
       <button class="btn ghost" id="reset">예시값으로 되돌리기</button>
-      <button class="btn ghost" onclick="window.print()">인쇄</button>
     </div>
+    <p class="privacy">🔒 입력한 정보는 이 기기의 브라우저에만 저장되며 어디로도 전송되지 않습니다.</p>
   </div>
+</section>
+
+<!-- ① 한눈에 보기 -->
+<section id="me">
   <div class="kpis" id="meKpi"></div>
+  <div class="row noprint"><button class="btn ghost" onclick="window.print()">인쇄</button></div>
 </section>
 
 <!-- ② 봉급표 -->
@@ -196,7 +230,7 @@ th{font-weight:400}
   <div class="card">
     <h2>유·초·중·고 교원 봉급표 (단위: 원)</h2>
     <div class="scroll" style="max-height:none"><table id="bongTbl"></table></div>
-    <div class="note">2025년은 확정 봉급표입니다. 2026년은 2025년 봉급에 <b id="r26lbl"></b>, 2027년은 2026년 봉급에 <b id="r27lbl"></b> 인상률을 적용해 100원 단위로 반올림한 값입니다(원본 봉급표 파일의 '예상' 방식과 같음). 2028년 이후는 해마다 <b id="glbl"></b>씩 오른다고 가정했습니다. '2027 승급 포함 증가'는 2026년 바로 아래 호봉에서 한 호봉 올라왔을 때의 증가액입니다. 근가(근속가봉)는 40호봉 이후 매년 더해지는 금액입니다. 인상률은 '① 내 정보'에서 바꿀 수 있습니다.</div>
+    <div class="note">2025년은 확정 봉급표입니다. 2026년은 2025년 봉급에 <b id="r26lbl"></b>, 2027년은 2026년 봉급에 <b id="r27lbl"></b> 인상률을 적용해 100원 단위로 반올림한 값입니다(원본 봉급표 파일의 '예상' 방식과 같음). 2028년 이후는 해마다 <b id="glbl"></b>씩 오른다고 가정했습니다. '2027 승급 포함 증가'는 2026년 바로 아래 호봉에서 한 호봉 올라왔을 때의 증가액입니다. 근가(근속가봉)는 40호봉 이후 매년 더해지는 금액입니다. 인상률은 '정보 수정'에서 바꿀 수 있습니다.</div>
   </div>
 </section>
 
@@ -224,16 +258,9 @@ th{font-weight:400}
 <!-- ⑤ 연금 -->
 <section id="pen">
   <div class="card">
-    <h2>연금 계산 정보 <small style="font-weight:400;color:#8a93a1">공무원연금공단 → 예상퇴직급여 조회의 '적용보수'를 넣으면 더 정확합니다</small></h2>
-    <div class="grid">
-      <label>1기간(~2009.12) 재직 년<input type="number" id="p1y" min="0"></label>
-      <label>1기간 재직 개월<input type="number" id="p1m" min="0" max="11"></label>
-      <label>1기간 적용보수(보수월액)<input type="number" id="p1pay" step="1000"></label>
-      <label>현재 평균기준소득월액 <small>(비우면 호봉으로 추정)</small><input type="number" id="avgInc" step="1000"></label>
-      <label>퇴직수당 적용보수 <small>(비우면 위 값 사용)</small><input type="number" id="retBase" step="1000"></label>
-      <label>공무원 전체 기준소득월액 평균<input type="number" id="allAvg" step="1000"><small>매년 고시값으로 바꿔 넣기</small></label>
-      <label>명예퇴직(희망) 시점<input type="month" id="eRet"></label>
-    </div>
+    <div class="row"><h2 style="margin:0">명예퇴직 비교 시점</h2>
+      <label style="width:220px">명예퇴직(희망) 시점<input type="month" id="eRet"></label>
+      <span class="hint">비우면 정년 10년 전 학기 말과 비교합니다.</span></div>
   </div>
   <div class="kpis" id="penKpi"></div>
   <div class="two">
@@ -555,16 +582,17 @@ $('tabs').addEventListener('click', e => { const t = e.target.dataset.t; if (!t)
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t)); window.scrollTo(0, 0); });
 document.querySelectorAll('input,select').forEach(el => el.addEventListener('change', renderAll));
-$('save').onclick = renderAll;
+function showTab(t) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === t)); window.scrollTo(0, 0);
+}
+function showResults() { renderAll(); $('tabs').hidden = false; $('editBtn').hidden = false; document.body.classList.add('result'); showTab('me'); }
+$('save').onclick = showResults;
+$('editBtn').onclick = () => { $('tabs').hidden = true; $('editBtn').hidden = true; document.body.classList.remove('result'); showTab('input'); };
 $('reset').onclick = () => { localStorage.removeItem('teacherPay'); load(); renderAll(); };
 renderAll();
 </script>
 
-<svg width="0" height="0" style="position:absolute"><defs>
-<linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".55"/><stop offset="1" stop-color="#7dd3fc" stop-opacity=".12"/></linearGradient>
-<linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
-<linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
-</defs></svg>
 <script>
 (() => {
   const box = document.createElement('div'); box.className = 'card tl';
@@ -576,21 +604,20 @@ renderAll();
     const end = Math.max(mi(by + (+S.life || 85), bm), pA.startI + 12);
     const P = i => ((i - H0) / (end - H0) * 100).toFixed(2) + '%';
     const age = i => ym(i)[0] - by;
-    const pts = [[H0, '임용', '#5eead4'], [E, '명퇴 가능', '#f472b6'], [T, '정년', '#5eead4'], [pA.startI, '연금 개시', '#a78bfa'], [end, '기대 수명', '#c4b5fd']];
-    const years = Math.floor((T - NI) / 12);
-    box.innerHTML = `<h2>나의 교직 인생 타임라인</h2><div class="cap">임용 ${ymTxt(H0)} · 오늘까지 ${Math.floor((NI - H0) / 12)}년 근무 · 정년까지 ${years}년 ${(T - NI) % 12}개월 · 연금 월 ${won(pA.pen)}원(오늘 가치)</div>
+    const pts = [[H0, '임용', '#2563eb'], [E, '명퇴 가능', '#db2777'], [T, '정년', '#2563eb'], [pA.startI, '연금 개시', '#059669'], [end, '기대 수명', '#64748b']];
+    box.innerHTML = `<h2>나의 교직 인생 타임라인</h2><div class="cap">오늘까지 ${Math.floor((NI - H0) / 12)}년 근무 · 정년까지 ${Math.floor((T - NI) / 12)}년 ${(T - NI) % 12}개월 · 연금 월 <b>${won(pA.pen)}원</b>(오늘 가치)</div>
       <div class="track">
         <div class="seg work" style="left:0;width:${P(T)}"></div>
         <div class="seg gap" style="left:${P(T)};width:calc(${P(pA.startI)} - ${P(T)})"></div>
         <div class="seg pen" style="left:${P(pA.startI)};width:calc(100% - ${P(pA.startI)})"></div>
         <div class="now" style="left:${P(NI)}"></div>
-        <div class="lb up" style="left:${P(NI)};bottom:30px"><b>오늘</b>${age(NI)}세</div>
-        ${pts.map(([i, t, c], k) => `<div class="mk" style="left:${P(i)};--c:${c};transition-delay:${.25 + k * .18}s"></div><div class="lb ${k % 2 ? 'up' : 'dn'}" style="left:${P(i)};transition-delay:${.35 + k * .18}s"><b>${t}</b>${ymTxt(i)} · ${age(i)}세</div>`).join('')}
+        <div class="lb up today" style="left:${P(NI)};bottom:32px"><b>오늘</b>${age(NI)}세</div>
+        ${pts.map(([i, t, c], k) => `<div class="mk" style="left:${P(i)};--c:${c};transition-delay:${.2 + k * .15}s"></div><div class="lb ${k % 2 ? 'up' : 'dn'}" style="left:${P(i)};transition-delay:${.3 + k * .15}s"><b>${t}</b>${ymTxt(i)} · ${age(i)}세</div>`).join('')}
       </div>
-      <div class="legend"><span><i style="background:linear-gradient(90deg,#14b8a6,#5eead4)"></i>재직</span><span><i style="background:repeating-linear-gradient(45deg,#fbbf24 0 4px,rgba(251,191,36,.35) 4px 8px)"></i>소득 공백 ${pA.gap ? Math.floor(pA.gap / 12) + '년 ' + pA.gap % 12 + '개월' : '없음'}</span><span><i style="background:linear-gradient(90deg,#8b5cf6,#c4b5fd)"></i>연금 수령</span></div>`;
+      <div class="legend"><span><i style="background:#2563eb"></i>재직</span><span><i style="background:repeating-linear-gradient(45deg,#f59e0b 0 4px,#fcd34d 4px 8px)"></i>소득 공백 ${pA.gap ? Math.floor(pA.gap / 12) + '년 ' + pA.gap % 12 + '개월' : '없음'}</span><span><i style="background:#059669"></i>연금 수령</span></div>`;
     box.classList.remove('go'); void box.offsetWidth; requestAnimationFrame(() => box.classList.add('go'));
   }
-  document.addEventListener('theme:recalc', draw);
+  document.addEventListener('theme:recalc', () => { if (document.body.classList.contains('result')) draw(); });
   document.addEventListener('theme:play', e => { if (e.detail.id === 'me') draw(); });
 })();
 </script>
@@ -625,7 +652,7 @@ renderAll();
   const active = () => document.querySelector('section.on');
   window.playActive = () => play(active());
   document.getElementById('tabs').addEventListener('click', e => { if (e.target.dataset.t) { document.dispatchEvent(new CustomEvent('theme:tab', { detail: e })); setTimeout(window.playActive, 0); } });
-  document.querySelectorAll('input,select').forEach(el => el.addEventListener('change', () => setTimeout(() => { window.playActive(); document.dispatchEvent(new Event('theme:recalc')); }, 0)));
+  document.querySelectorAll('input,select').forEach(el => el.addEventListener('change', () => setTimeout(() => { if (active()?.id === 'input') return; window.playActive(); document.dispatchEvent(new Event('theme:recalc')); }, 0)));
   document.getElementById('save').addEventListener('click', () => setTimeout(() => { window.playActive(); document.dispatchEvent(new Event('theme:recalc')); }, 0));
   window.addEventListener('load', () => setTimeout(() => { window.playActive(); document.dispatchEvent(new Event('theme:recalc')); }, 60));
 })();
