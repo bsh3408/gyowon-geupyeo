@@ -56,6 +56,17 @@ svg text{font-family:inherit}
 .designPick button{font:15px 'Malgun Gothic',sans-serif!important;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(128,128,128,.4);background:transparent;color:inherit;cursor:pointer}
 .designPick button.on{background:#222;color:#fff;border-color:#222}
 .credit{display:block;font-size:12px;opacity:.65;letter-spacing:1px;margin-top:2px}
+.rate{font-size:13.5px;color:var(--sub);align-self:flex-end;padding-bottom:10px}
+.scroll.drag{cursor:grab;scrollbar-width:none;user-select:none}
+.scroll.drag::-webkit-scrollbar{display:none}
+.scroll.drag.grab{cursor:grabbing}
+.dragHint{font-size:13.5px;color:var(--sub);text-align:right;margin:0 0 6px}
+.intro > .grid{grid-template-columns:repeat(3,1fr)}
+label.chk.off{visibility:hidden}
+@media(max-width:700px){.intro > .grid{grid-template-columns:1fr 1fr}label.chk.off{display:none}}
+label.chk{display:flex;align-items:center;gap:8px;align-self:end;padding:10px 0;color:var(--ink);cursor:pointer}
+label.chk input{width:22px;height:22px;margin:0;padding:0;flex:none;box-shadow:none;accent-color:var(--acc)}
+label.chk small{color:var(--sub)}
 .closeX{display:none}
 body.editing{overflow:hidden}
 body.editing #input{display:block;position:fixed;inset:0;z-index:100;background:rgba(10,14,20,.55);overflow:auto;padding:40px 16px;animation:none}
@@ -161,6 +172,8 @@ svg rect[fill="#9bb6e3"]{fill:#d8cfb8}svg rect[fill="#1f5fbf"]{fill:#f08a24}svg 
 @media print{header,main{background:#fff}}
 .ticker{background:var(--lcd);color:var(--lcdInk);font-family:'F-Key',monospace;border:3px solid #15171b;border-radius:8px;box-shadow:inset 0 2px 0 var(--lcdD)}
 .designPick button.on{background:var(--or);border-color:var(--or)}
+#me .row .hint{color:#c9ced6}
+#me .row .btn{background:var(--or);box-shadow:0 4px 0 var(--orD)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style class="theme" data-k="g" data-name="시안2-칠판">
@@ -220,12 +233,25 @@ details .grid{padding:4px 16px 20px}
 .hint{color:var(--sub);font-size:15px}
 body.editing .closeX{background:var(--board);color:var(--chalk)}
 /* 작은 칠판 = 핵심 숫자 */
-.kpis{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-bottom:24px}
-.kpi{background:radial-gradient(70% 90% at 30% 30%,rgba(255,255,255,.07),transparent 70%),var(--board);border:8px solid var(--wood);border-radius:6px;padding:14px 18px;box-shadow:inset 0 0 20px rgba(0,0,0,.3),0 10px 18px -12px rgba(60,40,20,.6)}
-.kpi span{font-size:15px;color:#c9d6cc}
-.kpi b{font-size:36px;color:var(--chalk);margin-top:2px;text-shadow:0 0 1px rgba(255,255,255,.4)}
+/* 숫자 칸 = 하나의 큰 칠판에 분필로 적기 */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 0;margin-bottom:40px;padding:22px 10px 20px;position:relative;border-radius:6px;
+ background:radial-gradient(55% 70% at 25% 30%,rgba(255,255,255,.07),transparent 70%),radial-gradient(45% 60% at 80% 75%,rgba(255,255,255,.05),transparent 70%),var(--board);
+ border:14px solid var(--wood);box-shadow:inset 0 0 0 2px var(--woodD),inset 0 0 40px rgba(0,0,0,.35),0 14px 24px -14px rgba(60,40,20,.6)}
+.kpis::after{content:"";position:absolute;left:24px;right:24px;bottom:-26px;height:10px;border-radius:0 0 6px 6px;background:var(--woodD)}
+.kpi{background:none;border:0;border-radius:0;box-shadow:none;padding:12px 24px;position:relative}
+.kpi span{font-size:15px;color:#c9d6cc;display:block}
+.kpi b{font-size:38px;color:var(--chalk);margin-top:2px;display:inline-block;position:relative;text-shadow:0 0 1px rgba(255,255,255,.55),1px 1px 0 rgba(255,255,255,.08),-1px 0 2px rgba(255,255,255,.12)}
 .kpi:nth-child(3n+2) b{color:var(--ychalk)}
-.kpi em{font-size:13.5px;color:#a9b8ad}
+.kpi em{font-size:13.5px;color:#a9b8ad;display:block}
+/* 분필로 쓰는 움직임: 이름표 → 숫자를 한 칸씩 차례로 쓰고, 분필 조각이 글씨를 따라 움직인다 */
+.play .kpi span,.play .kpi em{animation:chalkIn .35s steps(6,end) both;animation-delay:calc(var(--i)*550ms)}
+.play .kpi em{animation-delay:calc(var(--i)*550ms + .75s)}
+@keyframes chalkIn{from{clip-path:inset(0 100% 0 0);opacity:.4}}
+.play .kpi b{animation:write .6s steps(16,end) both;animation-delay:calc(var(--i)*550ms + .15s)}
+@keyframes write{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
+.kpi b::after{content:"";position:absolute;top:18%;left:0;width:9px;height:26px;border-radius:2px;background:linear-gradient(#fff,#e9e4d6);box-shadow:0 2px 3px rgba(0,0,0,.4);transform:rotate(28deg);opacity:0;pointer-events:none}
+.play .kpi b::after{animation:chalkMove .6s steps(16,end) both;animation-delay:calc(var(--i)*550ms + .15s)}
+@keyframes chalkMove{0%{left:-9px;opacity:1}96%{left:calc(100% - 9px);opacity:1}100%{left:calc(100% - 9px);opacity:0}}
 /* 표 = 공책 */
 table{font-size:16px}
 th,td{padding:10px 12px}
@@ -245,9 +271,7 @@ svg rect[fill="#9bb6e3"]{fill:#cfdccf}svg rect[fill="#1f5fbf"]{fill:#2f6b4a}svg 
 /* 움직임: 분필로 쓰듯 */
 .play .card{animation:pin .45s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*60ms)}
 @keyframes pin{from{opacity:0;transform:translateY(-14px) rotate(-.6deg)}}
-.play .kpi{animation:fade .4s both;animation-delay:calc(var(--i)*70ms)}
 @keyframes fade{from{opacity:0}}
-.play .kpi b{animation:write .9s steps(12,end) both;animation-delay:calc(var(--i)*110ms + .15s)}
 @keyframes write{from{clip-path:inset(0 100% 0 0)}}
 .play svg rect{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--b)*15ms + .15s)}
 @keyframes grow{from{transform:scaleY(0)}}
@@ -372,6 +396,7 @@ svg rect[fill="#9bb6e3"]{fill:#d6e6fd}svg rect[fill="#1f5fbf"]{fill:#3182f6}svg 
     <div class="grid">
       <label>생년월일<input type="date" id="birth"></label>
       <label>성별<select id="sex"><option value="0">여</option><option value="1">남</option></select></label>
+      <label class="chk off" id="milBox"><input type="checkbox" id="milOn"> 군경력가산(연금)</label>
       <label>최초 임용일<input type="date" id="hire"></label>
       <label>현재 호봉 <small>(오늘 기준)</small><select id="hob"></select></label>
       <label>승급월<select id="stepM"></select></label>
@@ -381,7 +406,6 @@ svg rect[fill="#9bb6e3"]{fill:#d6e6fd}svg rect[fill="#1f5fbf"]{fill:#3182f6}svg 
     <details>
       <summary>수당·공제 금액 <small>(선택 · 본인 명세서 금액으로 바꾸면 더 정확)</small></summary>
       <div class="grid">
-        <label>군 경력 등 합산 개월<input type="number" id="mil" min="0" step="1"><small>정근수당·연금 재직기간에 더함</small></label>
         <label>세액표 공제대상 가족 수 <small>(본인 포함)</small><input type="number" id="fam" min="1" max="11"></label>
         <label>교직수당<input type="number" id="a_gyojik" step="1000"></label>
         <label>담임수당<input type="number" id="a_damim" step="1000"></label>
@@ -404,9 +428,10 @@ svg rect[fill="#9bb6e3"]{fill:#d6e6fd}svg rect[fill="#1f5fbf"]{fill:#3182f6}svg 
         <label>기대 수명<input type="number" id="life" min="65" max="110"><small>연금 총액 계산용</small></label>
       </div>
     </details>
-    <details>
+    <details id="penInfo">
       <summary>연금 정보 <small>(선택 · 2009년 이전 임용자, 공단 조회값)</small></summary>
       <div class="grid">
+        <label id="milRow" hidden>군 복무 경력(개월)<input type="number" id="mil" min="0" max="48" step="1"><small>호봉 획정에 넣지 않은 군 복무 기간을 재직기간·정근수당에 더합니다</small></label>
         <label>1기간(~2009.12) 재직 년<input type="number" id="p1y" min="0"></label>
         <label>1기간 재직 개월<input type="number" id="p1m" min="0" max="11"></label>
         <label>1기간 적용보수(보수월액)<input type="number" id="p1pay" step="1000"></label>
@@ -427,17 +452,17 @@ svg rect[fill="#9bb6e3"]{fill:#d6e6fd}svg rect[fill="#1f5fbf"]{fill:#3182f6}svg 
 <!-- ① 한눈에 보기 -->
 <section id="me">
   <div class="kpis" id="meKpi"></div>
-  <div class="row noprint"><button class="btn ghost" onclick="window.print()">인쇄</button></div>
+  <div class="row noprint"><button class="btn" onclick="saveXlsx()">⬇ 엑셀 파일로 저장</button><small class="hint">요약·월별 명세서(올해·내년)·평생 급여·연금 비교·퇴직 시점별 시트가 담긴 .xlsx 파일을 내려받습니다.</small></div>
 </section>
 
 <!-- ② 월급 명세서 -->
 <section id="slip">
   <div class="card">
     <div class="row"><h2 style="margin:0">월별 급여 명세서</h2>
-      <label style="width:140px">연도<select id="slipY"></select></label></div>
+      <label style="width:140px">연도<select id="slipY"></select></label><small class="rate" id="slipRate"></small></div>
   </div>
   <div class="kpis" id="slipKpi"></div>
-  <div class="card"><div class="scroll" style="max-height:none"><table id="slipTbl"></table></div>
+  <div class="card"><div class="dragHint noprint">← 표를 끌어서 옆으로 넘겨 보세요 →</div><div class="scroll drag" style="max-height:none"><table id="slipTbl"></table></div>
     <div class="note">정근수당은 1·7월에 봉급의 근무연수별 비율(1년 5% ~ 10년 이상 50%), 명절휴가비는 설·추석이 있는 달에 봉급의 60%, 성과급은 3월에 반영했습니다. 소득세는 연간 평균 과세급여(정액급식비·교원연구비 비과세 제외)로 간이세액표(2023 개정)를 찾아 매월 같은 금액으로 계산했습니다. 기여금은 기준소득월액의 9%이며, 기준소득월액과 건강보험료는 원본 평생급여명세서의 2025년 호봉별 표를 봉급 인상률만큼 늘려 썼습니다. 실제 명세서와 수천 원 단위의 차이가 날 수 있습니다.</div>
   </div>
 </section>
@@ -489,7 +514,7 @@ const eok = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e
 const hobName = h => h <= 40 ? h + '호봉' : '근가' + (h - 40);
 
 /* ---------- 기본값 ---------- */
-const DEF = { birth: '1990-03-15', sex: 0, hire: '2016-03-01', hob: 19, stepM: 3, mil: 0, role: 1, grade: 2, fam: 1,
+const DEF = { birth: '1990-03-15', sex: 0, milOn: 0, hire: '2016-03-01', hob: 19, stepM: 3, mil: 0, role: 1, grade: 2, fam: 1,
   a_gyojik: 250000, a_damim: 200000, a_bujang: 150000, a_meal: 140000, a_res1: 75000, a_res2: 60000,
   a_fam: 0, a_ot: 100000, a_etc: 0, d_etc: 0, r26: 3.5, r27: 3.9, g: 3, life: 85,
   p1y: 0, p1m: 0, p1pay: 0, avgInc: '', retBase: '', allAvg: 5710000, eRet: '' };
@@ -505,11 +530,18 @@ function load() {
   if (saved.v !== 2) { delete saved.g; delete saved.r27; } // 예전 저장값(2.5% 가정)은 새 기본값으로
   S = Object.assign({}, DEF, saved);
   ['birth', 'hire'].forEach(k => { if (!okDate(S[k])) S[k] = DEF[k]; });
-  FIELDS.forEach(k => { if ($(k)) $(k).value = S[k]; });
+  if (saved.milOn === undefined && +saved.mil > 0) S.milOn = 1; // 예전 저장값
+  FIELDS.forEach(k => { const el = $(k); if (!el) return; if (el.type === 'checkbox') el.checked = !!+S[k]; else el.value = S[k]; });
+  milUI();
 }
 const okDate = s => { const y = +String(s).slice(0, 4); return /^\d{4}-\d{2}-\d{2}$/.test(s) && y >= 1940 && y <= 2030; };
+function milUI() { // 남자일 때만 군 경력 체크, 체크하면 연금 정보에 개월 칸
+  const man = $('sex').value === '1', on = man && $('milOn').checked;
+  $('milBox').classList.toggle('off', !man); $('milRow').hidden = !on;
+}
 function read() {
   FIELDS.forEach(k => { const el = $(k); if (!el) return; const v = el.value;
+    if (el.type === 'checkbox') { S[k] = el.checked ? 1 : 0; return; }
     if ((k === 'birth' || k === 'hire') && !okDate(v)) return; // 입력 중인 연도(예: 0199)는 무시
     S[k] = (el.type === 'number' || el.tagName === 'SELECT') ? (v === '' ? '' : +v) : v; });
   localStorage.setItem('teacherPay', JSON.stringify(Object.assign({ v: 2 }, S)));
@@ -533,7 +565,9 @@ function hobAt(i) { // i월의 호봉
   if (i < NI) for (let t = i + 1; t <= NI; t++) if (ym(t)[1] === S.stepM) n--;
   return Math.max(1, Math.min(50, S.hob + n));
 }
-function svcMonths(i) { const [hy, hm] = pd(S.hire); return Math.max(0, i - mi(hy, hm) + 1 + (+S.mil || 0)); }
+// 군 경력 가산: 남자이고 체크했을 때만 개월 수를 더한다
+const milM = () => (+S.sex === 1 && +S.milOn) ? (+S.mil || 0) : 0;
+function svcMonths(i) { const [hy, hm] = pd(S.hire); return Math.max(0, i - mi(hy, hm) + 1 + milM()); }
 
 /* ---------- 봉급·기준소득 ---------- */
 function bong(y, h, g) {
@@ -584,7 +618,7 @@ function yearSlip(y, fromI, toI, g) {
     };
     it.세전 = ['봉급','정근수당','정근가산금','명절휴가비','교직수당','담임수당','보직수당','정액급식비','교원연구비','가족수당','시간외','기타수당','성과급'].reduce((s, k) => s + (+it[k] || 0), 0);
     it.과세 = it.세전 - Math.min(it.정액급식비, 200000) - Math.min(it.교원연구비, 200000);
-    const contribMonths = svcMonths(i) - (+S.mil || 0);
+    const contribMonths = svcMonths(i) - milM();
     it.기여금 = contribMonths <= 432 ? Math.round(refInc(y, h, g) * 0.09 / 10) * 10 : 0;
     it.건강보험 = Math.floor(health(y, h, g) / 10) * 10;
     it.장기요양 = Math.floor(it.건강보험 * 0.1295 / 10) * 10;
@@ -618,7 +652,7 @@ function estAvgNow() { // 호봉 이력으로 2010년 이후 평균기준소득�
 function pension(R) {
   const [hy, hm] = pd(S.hire); const hireI = mi(hy, hm);
   const n1 = (+S.p1y || 0) * 12 + (+S.p1m || 0);
-  const mil = +S.mil || 0;
+  const mil = milM();
   const s23 = Math.max(hireI, mi(2010, 1));
   // 기간별 개월 수
   let per = {}; // 연도별 3기간 개월
@@ -689,6 +723,7 @@ function renderSlip() {
   const sel = $('slipY'); const keep = +sel.value || Math.max(2025, Math.min(NY, ys[ys.length - 1]));
   sel.innerHTML = ys.map(y => `<option ${y === keep ? 'selected' : ''}>${y}</option>`).join('');
   const y = +sel.value; const rows = yearSlip(y, mi(2025, 1), retireIdx());
+  $('slipRate').textContent = y <= 2025 ? '2025년 확정 봉급표로 계산' : y === 2026 ? `봉급 ${S.r26}% 상승으로 계산` : y === 2027 ? `봉급 ${S.r27}% 상승(예정)으로 계산` : `봉급 해마다 ${S.g}% 상승 가정으로 계산`;
   const K = ['봉급','정근수당','정근가산금','명절휴가비','교직수당','담임수당','보직수당','정액급식비','교원연구비','가족수당','시간외','기타수당','성과급','세전','소득세','지방세','기여금','건강보험','장기요양','기타공제','공제','실수령'];
   let s = '<tr><th>항목</th>' + rows.map(r => `<th>${r.m}월<br><small>${hobName(r.h)}</small></th>`).join('') + '<th>합계</th></tr>';
   K.forEach(k => { const tot = rows.reduce((a, r) => a + r[k], 0); if (!tot && !['세전','공제','실수령'].includes(k)) return;
@@ -761,6 +796,231 @@ function renderMe() {
       return [`${y}년 예상 연봉 (${y === 2027 ? S.r27 + '% 인상' : S.g + '% 가정'})`, eok(g), `실수령 ${eok(n)} · 월평균 ${won(n / r.length)}원`]; })));
 }
 function renderAll() { read(); renderMe(); renderSlip(); renderLife(); renderPen(); if (typeof tick === 'function') { tickN = 0; tick(); } }
+
+/* ---------- 엑셀(.xlsx) 만들기: 외부 라이브러리 없이 XML + 무압축 ZIP ---------- */
+const XE = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function colName(i) { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+// 스타일 번호: 0 글자 · 1 숫자 · 2 머리글 · 3 제목 · 4 백분율 · 5 합계 숫자 · 6 합계 글자 · 7 설명 · 8 강조 숫자 · 9 강조 글자 · 10 굵은 글자
+const ST = { txt: 0, num: 1, hd: 2, title: 3, pct: 4, sumN: 5, sumT: 6, note: 7, hiN: 8, hiT: 9, b: 10 };
+const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="4"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="15"/><name val="맑은 고딕"/></font><font><sz val="10"/><color rgb="FF595959"/><name val="맑은 고딕"/></font></fonts>
+<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills>
+<borders count="2"><border/><border><left style="thin"><color rgb="FFD0D0D0"/></left><right style="thin"><color rgb="FFD0D0D0"/></right><top style="thin"><color rgb="FFD0D0D0"/></top><bottom style="thin"><color rgb="FFD0D0D0"/></bottom></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="11">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"><alignment vertical="center"/></xf>
+<xf numFmtId="3" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyFont="1"/>
+<xf numFmtId="10" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/>
+<xf numFmtId="3" fontId="1" fillId="3" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="3" fontId="1" fillId="4" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="1" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyFont="1" applyBorder="1"/>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+function sheetXml(sh) {
+  let rows = '';
+  sh.rows.forEach((r, ri) => {
+    if (!r || !r.length) return; let cs = '';
+    r.forEach((c, ci) => {
+      if (c == null || c === '') return; let v = c, s; if (typeof c === 'object') { v = c.v; s = c.s; }
+      const ref = colName(ci) + (ri + 1);
+      if (typeof v === 'number' && isFinite(v)) cs += `<c r="${ref}" s="${s ?? ST.num}"><v>${Math.round(v * 10000) / 10000}</v></c>`;
+      else cs += `<c r="${ref}" s="${s ?? ST.txt}" t="inlineStr"><is><t xml:space="preserve">${XE(v)}</t></is></c>`;
+    });
+    rows += `<row r="${ri + 1}"${sh.tall && sh.tall[ri] ? ` ht="${sh.tall[ri]}" customHeight="1"` : ''}>${cs}</row>`;
+  });
+  const cols = sh.widths ? '<cols>' + sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' : '';
+  let pane = '';
+  if (sh.freeze) { const [x, y] = sh.freeze;
+    pane = `<sheetViews><sheetView workbookViewId="0"><pane${x ? ` xSplit="${x}"` : ''}${y ? ` ySplit="${y}"` : ''} topLeftCell="${colName(x)}${y + 1}" activePane="${x && y ? 'bottomRight' : y ? 'bottomLeft' : 'topRight'}" state="frozen"/></sheetView></sheetViews>`; }
+  const merges = sh.merges && sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${pane}<sheetFormatPr defaultRowHeight="17"/>${cols}<sheetData>${rows}</sheetData>${merges}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>`;
+}
+const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipBlob(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = enc.encode(f.text), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + d.length;
+  }
+  const cs = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function makeXlsx(sheets) {
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const files = [
+    { name: '[Content_Types].xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+    { name: '_rels/.rels', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>${sheets.map((s, i) => `<sheet name="${XE(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', text: STYLES },
+    ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, text: sheetXml(s) })),
+  ];
+  return zipBlob(files);
+}
+
+/* ---------- 시트 내용 ---------- */
+const H = arr => arr.map(v => ({ v, s: ST.hd }));
+const B = v => ({ v, s: ST.b });
+const ROLE = ['비담임', '담임', '부장(보직)', '담임+부장'];
+const todayTxt = () => `${NY}-${String(NM).padStart(2, '0')}-${String(NOW.getDate()).padStart(2, '0')}`;
+const gapTxt = m => m ? `${Math.floor(m / 12)}년 ${m % 12}개월` : '없음';
+const rateTxt = y => y <= 2025 ? '확정' : y === 2026 ? S.r26 + '% 인상' : y === 2027 ? S.r27 + '% 인상' : S.g + '% 가정';
+function eRetIdx() {
+  const T = retireIdx(); let E = S.eRet ? mi(...S.eRet.split('-').map(Number)) : null;
+  if (E == null || E >= T || E < NI) { E = Math.max(NI, T - 120); const [y, m] = ym(E); E = m <= 2 ? mi(y, 2) : m <= 8 ? mi(y, 8) : mi(y + 1, 2); }
+  return E;
+}
+function compare(pA, pB, E, T) {
+  const lifeEnd = mi(pd(S.birth)[0] + (+S.life || 85), pd(S.birth)[1]);
+  const totPen = p => Math.max(0, lifeEnd - p.startI) * p.pen;
+  const lost = lifeTable(0, E + 1, T).reduce((a, r) => a + r.실수령, 0);
+  const items = [['명예퇴직수당 (+)', pB.early], ['퇴직수당 차이', pB.ret - pA.ret], [`연금 총액 차이 (만 ${S.life}세까지)`, totPen(pB) - totPen(pA)], ['포기하는 실수령 급여 (−)', -lost]];
+  return { items, net: items.reduce((a, r) => a + r[1], 0), lost };
+}
+
+function shSummary(ctx) {
+  const { T, E, pA, pB, cmp, life } = ctx; const now = yearSlip(NY, NI, NI)[0];
+  const rows = [[{ v: '임용에서 정년까지 · 급여·연금 계산 결과', s: ST.title }], ['작성일', todayTxt()], [],
+    H(['입력 정보', '값', '']),
+    ['생년월일', S.birth], ['최초 임용일', S.hire], ['현재 호봉(오늘 기준)', hobName(hobAt(NI))], ['승급월', S.stepM + '월'],
+    ['직책', ROLE[S.role]], ['성과급 등급', 'SAB'[S.grade]], ['세액표 공제대상 가족 수', S.fam], ['군경력가산(연금)', milM() ? milM() + '개월' : '없음'],
+    ['봉급 인상률', `2026년 ${S.r26}% · 2027년 ${S.r27}% · 2028년 이후 매년 ${S.g}%`], [],
+    H(['계산 결과', '금액(원)', '비고']),
+    ['정년 퇴직일', ymTxt(T) + '월 말', '만 62세가 되는 학기 말'],
+    ['현재 봉급', bong(NY, hobAt(NI)), hobName(hobAt(NI))],
+    ['이번 달 세전 급여', now?.세전, `${NY}년 ${NM}월`], ['이번 달 실수령액', now?.실수령, '소득세·기여금·건강보험 공제 후']];
+  for (let y = NY; y <= NY + 2 && mi(y, 1) <= T; y++) {
+    const r = yearSlip(y, mi(y, 1), T); const g = r.reduce((a, x) => a + x.세전, 0), n = r.reduce((a, x) => a + x.실수령, 0);
+    rows.push([{ v: `${y}년 세전 연봉`, s: ST.hiT }, { v: g, s: ST.hiN }, `봉급 ${rateTxt(y)}, ${r.length}개월`], [`${y}년 실수령 합계`, n, `월평균 ${won(n / r.length)}원`]);
+  }
+  rows.push(['정년까지 세전 총액', life.g, '이번 달부터'], ['정년까지 실수령 총액', life.n, ''], ['정년까지 낼 기여금', life.c, ''], [],
+    H(['연금·퇴직금 (오늘 화폐가치)', '금액(원)', '비고']),
+    [{ v: '정년 퇴직 연금 월액', s: ST.hiT }, { v: pA.pen, s: ST.hiN }, `${ymTxt(pA.startI)}부터 (만 ${pA.age}세), 소득 공백 ${gapTxt(pA.gap)}`],
+    ['정년 퇴직수당', pA.ret, `재직 ${Math.floor(pA.realSvc / 12)}년 ${pA.realSvc % 12}개월`],
+    ['명예퇴직 시점', ymTxt(E) + '월 말', `정년 잔여 ${gapTxt(pB.rem)}`],
+    ['명예퇴직 연금 월액', pB.pen, `${ymTxt(pB.startI)}부터 (만 ${pB.age}세), 소득 공백 ${gapTxt(pB.gap)}`],
+    ['명예퇴직수당', pB.early, pB.ok ? '' : '대상 아님(재직 20년 미만 또는 정년 잔여 1년 미만)'],
+    ['명예퇴직 시 퇴직수당', pB.ret, ''],
+    [{ v: '명예퇴직 손익 (정년 대비)', s: ST.sumT }, { v: cmp.net, s: ST.sumN }, '명퇴금 + 퇴직수당 차이 + 연금 총액 차이 − 포기 급여'], [],
+    ['만든이', 'made by byun'], [{ v: '계산값은 추정치입니다. 정확한 금액은 실제 급여 명세서와 공무원연금공단(geps.or.kr) 예상퇴직급여 조회로 확인하세요.', s: ST.note }]);
+  return { name: '요약', rows, widths: [30, 22, 56], merges: ['A1:C1', `A${rows.length}:C${rows.length}`], tall: { [rows.length - 1]: 34 } };
+}
+const SLIPK = ['봉급','정근수당','정근가산금','명절휴가비','교직수당','담임수당','보직수당','정액급식비','교원연구비','가족수당','시간외','기타수당','성과급','세전','소득세','지방세','기여금','건강보험','장기요양','기타공제','공제','실수령'];
+function shSlip(y, T) {
+  const rs = yearSlip(y, mi(2025, 1), T);
+  const rows = [[{ v: `${y}년 월별 급여 명세서 (봉급 ${rateTxt(y)})`, s: ST.title }], [],
+    H(['항목', ...rs.map(r => r.m + '월'), '합계']), [B('호봉'), ...rs.map(r => hobName(r.h))]];
+  SLIPK.forEach(k => {
+    const tot = rs.reduce((a, r) => a + r[k], 0); const sum = ['세전', '공제', '실수령'].includes(k);
+    if (!tot && !sum) return;
+    const nm = k === '세전' ? '세전 합계' : k === '공제' ? '공제 합계' : k === '실수령' ? '실수령액' : k;
+    rows.push([{ v: nm, s: sum ? ST.sumT : ST.txt }, ...rs.map(r => ({ v: r[k], s: sum ? ST.sumN : ST.num })), { v: tot, s: ST.sumN }]);
+  });
+  rows.push([], [{ v: '정근수당은 1·7월(봉급 × 근무연수별 5~50%), 명절휴가비는 설·추석 달(봉급의 60%), 성과급은 3월에 넣었습니다. 소득세는 연평균 과세급여로 간이세액표를 찾아 매월 같은 금액으로 계산했고, 기여금은 기준소득월액의 9%입니다.', s: ST.note }]);
+  const n = rs.length + 2;
+  return { name: `${y}년 명세서`, rows, widths: [14, ...rs.map(() => 12), 14], freeze: [1, 4], merges: ['A1:' + colName(n - 1) + '1', `A${rows.length}:${colName(n - 1)}${rows.length}`], tall: { [rows.length - 1]: 34 } };
+}
+function shLife(T) {
+  const lt = lifeTable(S.g, NI, T); const [by] = pd(S.birth); let cum = 0;
+  const rows = [[{ v: `정년(${ymTxt(T)})까지 연도별 급여 (명목 금액)`, s: ST.title }], [],
+    H(['연도', '나이', '호봉', '개월', '봉급 인상', '세전', '공제', '실수령', '월평균 실수령', '실수령 누계'])];
+  lt.forEach(r => { cum += r.실수령; rows.push([r.y, r.y - by, hobName(r.h1) + (r.h1 !== r.h2 ? ' → ' + hobName(r.h2) : ''), r.n, rateTxt(r.y), r.세전, r.공제, r.실수령, r.실수령 / r.n, cum]); });
+  const sum = k => lt.reduce((a, r) => a + r[k], 0);
+  rows.push([{ v: '합계', s: ST.sumT }, '', '', { v: sum('n'), s: ST.sumN }, '', { v: sum('세전'), s: ST.sumN }, { v: sum('공제'), s: ST.sumN }, { v: sum('실수령'), s: ST.sumN }, '', '']);
+  rows.push([], [{ v: '이번 달부터 정년 퇴직일까지 매월 호봉 승급을 반영했습니다. 직책·수당은 지금 입력한 값이 정년까지 유지된다고 가정했습니다.', s: ST.note }]);
+  return { name: '평생 급여', rows, widths: [8, 6, 18, 6, 13, 15, 14, 15, 14, 16], freeze: [1, 3], merges: ['A1:J1', `A${rows.length}:J${rows.length}`], tall: { [rows.length - 1]: 30 } };
+}
+function shPension(ctx) {
+  const { E, pA, pB, cmp } = ctx;
+  const L = (lab, a, b, s) => [lab, s ? { v: a, s } : a, s ? { v: b, s } : b];
+  const rows = [[{ v: '연금·퇴직수당·명예퇴직수당 비교 (오늘 화폐가치, 세전)', s: ST.title }], [],
+    H(['항목', '정년 퇴직', `명예퇴직 (${ymTxt(E)})`]),
+    L('퇴직 시점', ymTxt(pA.R) + '월 말', ymTxt(pB.R) + '월 말'),
+    L('재직기간(연금)', gapTxt(pA.totalM), gapTxt(pB.totalM)),
+    L('평균기준소득월액', pA.A, pB.A), L('이행률', pA.ih, pB.ih, ST.pct),
+    [{ v: '퇴직연금 월액', s: ST.hiT }, { v: pA.pen, s: ST.hiN }, { v: pB.pen, s: ST.hiN }],
+    L('  1기간 연금', pA.p1, pB.p1), L('  2기간 연금', pA.p2, pB.p2), L('  3기간 연금', pA.p3, pB.p3),
+    L('연금 개시', `${ymTxt(pA.startI)} (만 ${pA.age}세)`, `${ymTxt(pB.startI)} (만 ${pB.age}세)`),
+    L('소득 공백', gapTxt(pA.gap), gapTxt(pB.gap)),
+    L('퇴직수당', pA.ret, pB.ret)];
+  if (pA.lump || pB.lump) rows.push(L('퇴직일시금(10년 미만)', pA.lump, pB.lump));
+  rows.push(L('명예퇴직수당', 0, pB.ok ? pB.early : '대상 아님'), L('정년 잔여', '', `${gapTxt(pB.rem)} · 봉급 ${won(pB.bR)}원(${hobName(pB.hR)})`));
+  const ea = p => (p.gap > 0 && p.gap <= 60 && p.pen) ? Math.floor(p.pen * (1 - 0.05 * Math.ceil(p.gap / 12))) : '';
+  rows.push(L('조기연금 신청 시 월액', ea(pA), ea(pB)), [],
+    H(['명예퇴직 손익 (정년 대비)', '금액(원)', '']), ...cmp.items.map(([a, b]) => [a, b, '']),
+    [{ v: '합계', s: ST.sumT }, { v: cmp.net, s: ST.sumN }, ''], [],
+    [{ v: '계산 방식', s: ST.b }]);
+  const notes = ['연금은 앞으로의 봉급 인상과 물가 상승이 연금에도 똑같이 반영된다고 보고, 모두 오늘 화폐가치로 나타냈습니다.',
+    '1기간 연금 = 1기간 적용보수 × (20년 이하: 재직연수×2.5%, 20년 초과: 50% + 초과연수×2%)',
+    '2기간(2010~2015) 연금 = 평균기준소득월액 × 이행률 × 재직연수 × 1.9%',
+    '3기간(2016~) 연금 = 해마다 지급률(2016년 1.878% → 2035년 이후 1.7%)을 적용하되, 그중 1%분은 (본인 평균 + 공무원 전체 평균)÷2로 계산합니다. 평균기준소득월액은 전체 평균의 1.6배가 상한이고, 재직기간 합산은 최대 36년입니다.',
+    '퇴직수당 = 적용보수 × 재직연수 × 비율(5년 미만 6.5% / 10년 미만 22.75% / 15년 미만 29.25% / 20년 미만 32.5% / 20년 이상 39%)',
+    '명예퇴직수당 = 퇴직 당시 봉급월액 × 0.68 ÷ 2 × 산정월수(정년 잔여 5년 이하: 잔여월수, 5~10년: 60 + (잔여월수−60)÷2, 10년 초과: 90). 재직 20년 이상, 정년 잔여 1년 이상일 때만 지급합니다.',
+    '연금 지급 개시 나이: 퇴직 연도 2024~26년 62세, 2027~29년 63세, 2030~32년 64세, 2033년 이후 65세(1996년 이후 임용자 기준). 1995년 이전 임용자는 공단 조회값을 확인하세요.',
+    '명예퇴직 손익은 봉급 인상 없이 오늘 화폐가치로 비교했고, 퇴직 후 다른 소득은 넣지 않았습니다.'];
+  const merges = ['A1:C1']; const tall = {};
+  notes.forEach(t => { rows.push([{ v: '· ' + t, s: ST.note }]); merges.push(`A${rows.length}:C${rows.length}`); tall[rows.length - 1] = t.length > 60 ? 34 : 18; });
+  return { name: '연금 비교', rows, widths: [30, 30, 36], freeze: [1, 3], merges, tall };
+}
+function shPoints(T, E) {
+  const pts = []; for (let i = NI; i <= T; i++) { const m = ym(i)[1]; if ((m === 2 || m === 8) && svcMonths(i) >= 120) pts.push(i); }
+  if (pts[pts.length - 1] !== T) pts.push(T);
+  const [by] = pd(S.birth);
+  const rows = [[{ v: '퇴직 시점별 비교 (학기 말 기준, 오늘 화폐가치)', s: ST.title }], [],
+    H(['퇴직 시점', '나이', '재직기간', '연금 월액', '연금 개시', '소득 공백', '퇴직수당', '명예퇴직수당', '일시금 합계'])];
+  pts.map(pension).forEach(p => { const hi = p.R === E, sn = hi ? ST.hiN : ST.num, st = hi ? ST.hiT : ST.txt;
+    rows.push([{ v: ymTxt(p.R), s: st }, { v: ym(p.R)[0] - by, s: sn }, { v: gapTxt(p.totalM), s: st }, { v: p.pen, s: sn }, { v: `만 ${p.age}세`, s: st }, { v: gapTxt(p.gap), s: st }, { v: p.ret, s: sn }, { v: p.early, s: sn }, { v: p.ret + p.early, s: sn }]); });
+  return { name: '퇴직 시점별', rows, widths: [11, 7, 14, 13, 11, 13, 15, 15, 16], freeze: [1, 3], merges: ['A1:I1'] };
+}
+function buildWorkbook() {
+  const T = retireIdx(), E = eRetIdx(), pA = pension(T), pB = pension(E);
+  const lt = lifeTable(S.g, NI, T);
+  const life = { g: lt.reduce((a, r) => a + r.세전, 0), n: lt.reduce((a, r) => a + r.실수령, 0), c: lt.reduce((a, r) => a + r.기여금, 0) };
+  const ctx = { T, E, pA, pB, life, cmp: compare(pA, pB, E, T) };
+  const sheets = [shSummary(ctx)];
+  [NY, NY + 1].forEach(y => { if (mi(y, 1) <= T) sheets.push(shSlip(y, T)); });
+  sheets.push(shLife(T), shPension(ctx), shPoints(T, E));
+  return makeXlsx(sheets);
+}
+
+function saveXlsx() {
+  read();
+  try {
+    const blob = buildWorkbook(), name = `임용에서정년까지_${todayTxt().replace(/-/g, '')}.xlsx`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { console.error(e); alert('파일을 만들지 못했습니다: ' + e.message); }
+}
+
+/* ---------- 표 끌어서 넘기기 (월급 명세서) ---------- */
+document.querySelectorAll('.scroll.drag').forEach(el => {
+  let x0 = 0, s0 = 0, down = false;
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; x0 = e.clientX; s0 = el.scrollLeft; el.classList.add('grab'); el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (down) el.scrollLeft = s0 - (e.clientX - x0); });
+  const up = () => { down = false; el.classList.remove('grab'); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+});
+
+$('sex').addEventListener('change', milUI);
+$('milOn').addEventListener('change', () => { milUI(); if ($('milOn').checked) { $('penInfo').open = true; setTimeout(() => $('mil').focus(), 50); } });
 
 /* ---------- 이벤트 ---------- */
 fillSelects(); load();
